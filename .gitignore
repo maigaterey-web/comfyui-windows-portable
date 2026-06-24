@@ -1,0 +1,19 @@
+# Python environment
+python_embeded/
+
+# ComfyUI models and outputs
+ComfyUI/models/
+ComfyUI/output/
+ComfyUI/input/
+ComfyUI/temp/
+ComfyUI/user/
+
+# AI Studio cache/outputs
+ai_studio/
+
+# Misc
+*.csv
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
