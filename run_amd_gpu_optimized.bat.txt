@@ -1,0 +1,11 @@
+@echo off
+echo ========================================
+echo   ComfyUI ROCm 7 - Optimized for 7900 XT
+echo ========================================
+
+set PYTORCH_HIP_ALLOC_CONF=expandable_segments:True
+set HSA_ENABLE_SDMA=0
+
+python main.py --lowvram --reserve-vram 4 --disable-smart-memory --force-fp16 --disable-pinned-memory --cache-none --listen 0.0.0.0
+
+pause
