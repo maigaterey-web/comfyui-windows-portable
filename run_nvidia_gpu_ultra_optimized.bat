@@ -56,7 +56,7 @@ goto menu
 echo.
 echo [Lancement] Demarrage de ComfyUI en Mode Ultra-Rapide (100%% GPU)...
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --async-offload --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --async-offload --mmap-torch-files --preview-method auto --cache-ram 12 --reserve-vram 1
 pause
 goto menu
 
@@ -64,7 +64,7 @@ goto menu
 echo.
 echo [Lancement] Demarrage de ComfyUI en Mode Rapide + fp16 accumulation...
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --fast fp16_accumulation --async-offload --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --fast fp16_accumulation --async-offload --mmap-torch-files --preview-method auto --cache-ram 12 --reserve-vram 1
 pause
 goto menu
 

@@ -63,7 +63,7 @@ specific set of flags. They differ only in the **memory/performance profile** an
 
 | File | Profile | Key flags |
 |------|---------|-----------|
-| `run_nvidia_gpu.bat` | Fast / default. Keep models in VRAM. | `--highvram --async-offload --mmap-torch-files --cache-ram 8 --reserve-vram 1` |
+| `run_nvidia_gpu.bat` | Fast / default. Keep models in VRAM. | `--highvram --async-offload --mmap-torch-files --cache-ram 12 --reserve-vram 1` |
 | `run_nvidia_gpu_fast_fp16_accumulation.bat` | Max speed on Ada (RTX 40). | adds `--fast fp16_accumulation` to the fast profile |
 | `run_nvidia_gpu_lowvram.bat` | OOM / models exceeding 24 GB / shared GPU. | `--lowvram --cache-none --reserve-vram 2` |
 | `run_nvidia_gpu_ultra_optimized.bat` | **Interactive menu**: Fast / fp16-accum / Low-VRAM / Diagnostic. | see below |
@@ -96,7 +96,8 @@ only.
 `--fp16-vae`, `--listen <addr> --port <port>`.
 
 Note on `--cache-ram`: it caches models in **system RAM**, so the right value depends on
-how much RAM the machine has (8 is a safe default; bump it on 32 GB+ systems).
+how much RAM the machine has. The launchers use `12` for the current 32 GB DDR4 target
+(leaves headroom for Windows + ComfyUI); lower it on 16 GB machines, raise it on 64 GB+.
 
 ## The updater (`update/`)
 

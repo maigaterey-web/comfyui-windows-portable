@@ -9,7 +9,7 @@ set CUDA_VISIBLE_DEVICES=0
 set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 :: Mode rapide: garde les modeles en VRAM (24 Go). Ideal SDXL / SD3.5 / Flux fp8.
-:: --cache-ram 8 : mettre plus haut si tu as beaucoup de RAM systeme (32 Go+).
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --async-offload --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+:: --cache-ram 12 : cache modeles en RAM systeme (regle pour 32 Go DDR4).
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --async-offload --mmap-torch-files --preview-method auto --cache-ram 12 --reserve-vram 1
 
 pause
