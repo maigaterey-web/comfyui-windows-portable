@@ -6,12 +6,11 @@ set COMFYUI=C:\ComfyUI_windows_portable\ComfyUI
 set PYTHON=C:\ComfyUI_windows_portable\python_embeded\python.exe
 set STUDIO=C:\ComfyUI_windows_portable\ai_studio
 
-set PYTORCH_HIP_ALLOC_CONF=expandable_segments:True
-set HSA_ENABLE_SDMA=0
-set HIP_VISIBLE_DEVICES=0
+set PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+set CUDA_VISIBLE_DEVICES=0
 
 echo.
-echo AI STUDIO - RX 7900 XT
+echo AI STUDIO - RTX 4090
 echo Python  : %PYTHON%
 echo ComfyUI : %COMFYUI%
 echo Studio  : %STUDIO%

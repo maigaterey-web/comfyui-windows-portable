@@ -6,16 +6,22 @@ Guidance for AI assistants (and humans) working in this repository.
 
 This is **not** the ComfyUI application source tree. It is a thin **launcher and
 configuration layer** that wraps a [ComfyUI](https://github.com/comfyanonymous/ComfyUI)
-*Windows portable* install, tuned specifically for an **AMD Radeon RX 7900 XT (20 GB)
-on ROCm + native PyTorch (Windows)**.
+*Windows portable* install, tuned specifically for an **NVIDIA GeForce RTX 4090
+(24 GB, Ada) on Windows with the standalone CUDA PyTorch runtime**.
+
+> History note: this repo previously targeted an AMD RX 7900 XT on ROCm. It was
+> migrated to the RTX 4090 / CUDA. If you find lingering ROCm references
+> (`HIP_*`, `HSA_*`, `repo.radeon.com`, `MIOPEN`, TunableOp), they are stale —
+> remove or update them.
 
 What is tracked here:
 
 - Windows `.bat` launchers that start ComfyUI with different VRAM/performance profiles.
 - An `update/` directory that pulls the latest ComfyUI code and (optionally) the
-  ROCm-flavored PyTorch wheels.
+  CUDA PyTorch wheels.
 - A one-shot installer for ComfyUI-Manager.
-- Plain-text user instructions (`README_VERY_IMPORTANT.txt`).
+- Plain-text user instructions (`README_VERY_IMPORTANT.txt`) and a clean-install
+  guide (`INSTALL_NVIDIA.txt`).
 
 What is **intentionally absent** (see `.gitignore`): the ComfyUI app itself
 (`ComfyUI/`), the embedded Python runtime (`python_embeded/`), all models/outputs/inputs,
@@ -30,19 +36,24 @@ looks like this (only the **bold** parts live in git):
 
 ```
 ComfyUI_windows_portable\
-├── python_embeded\          # embedded Python 3.12 + ROCm PyTorch  (gitignored)
+├── python_embeded\          # embedded Python 3.13 + CUDA PyTorch    (gitignored)
 ├── ComfyUI\                 # the actual app, main.py, models\, etc. (gitignored)
 ├── ai_studio\               # video pipeline used by start.bat       (gitignored)
 ├── update\                  # **tracked** updater scripts
-├── **run_*.bat**            # tracked launchers
+├── **run_nvidia_gpu*.bat**  # tracked launchers
 ├── **start.bat**            # tracked AI Studio menu launcher
 ├── **install-manager-for-portable-version.bat**
-└── **README_VERY_IMPORTANT.txt**
+├── **README_VERY_IMPORTANT.txt**
+└── **INSTALL_NVIDIA.txt**   # clean-install walkthrough
 ```
 
 Paths inside the `.bat` files are relative to this portable root (e.g.
 `.\python_embeded\python.exe -s ComfyUI\main.py ...`), so the launchers must remain at
 the repo root to work after the user copies them into the portable folder.
+
+The end user does a **clean install** by extracting the official
+`ComfyUI_windows_portable_nvidia.7z` (from ComfyUI's GitHub releases) and copying these
+tracked files on top. `INSTALL_NVIDIA.txt` is the canonical step-by-step.
 
 ## The launchers (most important convention)
 
@@ -52,44 +63,40 @@ specific set of flags. They differ only in the **memory/performance profile** an
 
 | File | Profile | Key flags |
 |------|---------|-----------|
-| `run_amd_gpu.bat` | Fast / default. Keep models in VRAM. | `--highvram --async-offload --cache-ram 8 --reserve-vram 1.5` |
-| `run_amd_gpu_lowvram.bat` | Memory-saving for OOM situations. | `--lowvram --disable-smart-memory --force-fp16 --cache-none --reserve-vram 4` |
-| `run_amd_gpu_enable_dynamic_vram.bat` | Models larger than VRAM (LTX 22B, heavy Flux). | `--enable-dynamic-vram` (never combine with `--highvram`) |
-| `run_ltx_lowvram.bat` | LTX-Video low-VRAM (upscale + long clips). | `--lowvram --disable-pinned-memory --cache-none ...` |
-| `run_amd_gpu_ultra_optimized.bat` | **Interactive menu** with Fast / Heavy / TunableOp / Diagnostic modes. | see below |
-| `run_amd_gpu_optimized.bat` | Older simple launcher (`cd` into `ComfyUI\`, runs `main.py` directly). | `--lowvram --disable-smart-memory ...` |
+| `run_nvidia_gpu.bat` | Fast / default. Keep models in VRAM. | `--highvram --async-offload --mmap-torch-files --cache-ram 8 --reserve-vram 1` |
+| `run_nvidia_gpu_fast_fp16_accumulation.bat` | Max speed on Ada (RTX 40). | adds `--fast fp16_accumulation` to the fast profile |
+| `run_nvidia_gpu_lowvram.bat` | OOM / models exceeding 24 GB / shared GPU. | `--lowvram --cache-none --reserve-vram 2` |
+| `run_nvidia_gpu_ultra_optimized.bat` | **Interactive menu**: Fast / fp16-accum / Low-VRAM / Diagnostic. | see below |
 | `start.bat` | "AI Studio" menu — launches ComfyUI **and** the `ai_studio\pipeline.py` short-video pipeline. | `--fp16-vae --lowvram --listen 127.0.0.1 --port 8188` |
 
-`run_amd_gpu_ultra_optimized.bat` is the most fully developed launcher and the best
-reference for new work: it presents a numbered menu and sets the full ROCm environment
-before dispatching to a mode. Its diagnostic mode (`[4]`) prints PyTorch/ROCm/HIP versions
-and is handy for debugging.
+`run_nvidia_gpu_ultra_optimized.bat` is the most fully developed launcher and the best
+reference for new work: it presents a numbered menu and sets the CUDA environment before
+dispatching to a mode. Its diagnostic mode (`[4]`) prints PyTorch/CUDA versions and the
+detected GPU, and is handy for debugging.
 
-### ROCm environment variables (set in the launchers)
+### CUDA environment variables (set in the launchers)
 
-These are the conventions to preserve. They make ROCm stable on RDNA3 / the RX 7900 XT:
+Keep these conventions:
 
-- `HIP_VISIBLE_DEVICES=0` / `CUDA_VISIBLE_DEVICES=0` — use only the discrete GPU, ignore
-  the Ryzen iGPU.
-- `PYTORCH_HIP_ALLOC_CONF=expandable_segments:True` (and/or `PYTORCH_ALLOC_CONF=...`) —
-  prevents VRAM fragmentation / out-of-memory errors.
-- `HSA_ENABLE_SDMA=0` — avoids driver TDR timeouts when moving large models; `=1` may be
-  faster but less stable.
-- `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1`, `MIOPEN_FIND_MODE=2` — RDNA3 matmul tuning
-  (ultra-optimized launcher).
-- `PYTORCH_TUNABLEOP_ENABLED=1` — only in the TunableOp menu mode; the first render of
-  each op type is slow (calibration) but subsequent renders are ~10–15% faster.
+- `CUDA_VISIBLE_DEVICES=0` — use only the RTX 4090; ignore any iGPU or second card.
+  `--cuda-device 0` on the ComfyUI command line reinforces this.
+- `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` — reduces VRAM fragmentation /
+  out-of-memory errors.
+
+That is deliberately the whole list — the standalone CUDA build needs no ROCm-style
+tuning knobs. Do **not** re-introduce `HIP_VISIBLE_DEVICES`, `PYTORCH_HIP_ALLOC_CONF`,
+`HSA_ENABLE_SDMA`, `MIOPEN_FIND_MODE`, or `PYTORCH_TUNABLEOP_ENABLED`; those were AMD/ROCm
+only.
 
 ### Common ComfyUI flags used here
 
-`--windows-standalone-build`, `--cuda-device 0`, `--use-pytorch-cross-attention`,
-`--mmap-torch-files`, `--async-offload`, `--preview-method auto`, plus VRAM knobs
-`--highvram` / `--lowvram` / `--enable-dynamic-vram`, `--reserve-vram <GB>`,
-`--cache-ram <GB>` / `--cache-none`, `--disable-smart-memory`, `--force-fp16`,
+`--windows-standalone-build`, `--cuda-device 0`, `--highvram` / `--lowvram`,
+`--fast fp16_accumulation` (Ada speed-up), `--async-offload`, `--mmap-torch-files`,
+`--preview-method auto`, `--reserve-vram <GB>`, `--cache-ram <GB>` / `--cache-none`,
 `--fp16-vae`, `--listen <addr> --port <port>`.
 
-Note: ComfyUI accepts the CUDA-style flags (`--cuda-device`, `CUDA_VISIBLE_DEVICES`) even
-on ROCm, because ROCm's PyTorch exposes the HIP backend through the CUDA API.
+Note on `--cache-ram`: it caches models in **system RAM**, so the right value depends on
+how much RAM the machine has (8 is a safe default; bump it on 32 GB+ systems).
 
 ## The updater (`update/`)
 
@@ -102,17 +109,18 @@ on ROCm, because ROCm's PyTorch exposes the HIP backend through the CUDA API.
 - `update/update_comfyui.bat` — normal update (calls `update.py ..\ComfyUI\`, handles the
   self-update re-run).
 - `update/update_comfyui_stable.bat` — same but `--stable`.
-- `update/update_comfyui_and_python_dependencies.bat` — also upgrades the **ROCm 7.2.1
-  PyTorch stack** by pip-installing pinned wheels from `repo.radeon.com` (torch 2.9.1,
-  torchvision 0.24.1, torchaudio 0.24/2.9.1, rocm_sdk 7.2.1) plus ComfyUI's requirements.
-  This is the canonical record of the supported ROCm/PyTorch versions — update these URLs
-  together when bumping the ROCm release.
+- `update/update_comfyui_and_python_dependencies.bat` — also upgrades the **CUDA PyTorch
+  stack** by pip-installing `torch torchvision torchaudio` from
+  `https://download.pytorch.org/whl/cu130` (CUDA 13.0, matching the portable build) plus
+  ComfyUI's requirements. This is the canonical record of the supported CUDA/PyTorch
+  channel — bump the `whl/cuXXX` URL here when moving to a new CUDA build.
 - `update/current_requirements.txt` — snapshot of ComfyUI's `requirements.txt` the updater
-  compares against to decide whether to reinstall deps.
+  compares against to decide whether to reinstall deps (GPU-agnostic; leave as-is unless
+  syncing to a newer ComfyUI).
 
-When changing supported versions, keep `update_comfyui_and_python_dependencies.bat` (wheel
-URLs), `README_VERY_IMPORTANT.txt` (driver link), and any version mention in the launchers
-in sync.
+When changing supported versions, keep `update_comfyui_and_python_dependencies.bat` (CUDA
+wheel channel), `README_VERY_IMPORTANT.txt` / `INSTALL_NVIDIA.txt` (driver + portable
+download), and any version mention in the launchers in sync.
 
 ## Conventions & gotchas
 
@@ -122,18 +130,14 @@ in sync.
   Linux CI. Validate `.bat` edits by reading them carefully and keeping the established
   flag/env patterns; do not claim a launcher was "tested" unless it actually ran.
 - **CRLF + ANSI.** These files are authored for Windows. Comments in launchers are in
-  **French** (the maintainer's language) and some non-ultra files contain mojibake from
-  accented characters (e.g. `recommand?s`). Match the existing language/style of the file
-  you are editing; prefer plain ASCII for new comments to avoid encoding breakage.
-- **`run_amd_gpu_optimized.bat.txt`** is a `.txt` variant of a launcher (a no-env-prefix
-  fallback that calls `python main.py` directly after `cd`-ing into `ComfyUI`). Keep the
-  `.txt` extension as-is unless asked otherwise — it is intentionally not executable.
+  **French** (the maintainer's language). Prefer plain ASCII for new comments to avoid
+  encoding breakage (avoid accented characters, which can turn into mojibake).
 - **`-s` flag** (`python.exe -s`) isolates the embedded interpreter from user site-packages;
   preserve it in launchers.
 - **`extra_model_paths.yaml`** — to share models with another UI, the user renames
   `ComfyUI/extra_model_paths.yaml.example`. This lives in the gitignored `ComfyUI/` tree.
 - **ComfyUI-Manager** is installed via `install-manager-for-portable-version.bat` (clones
-  into `ComfyUI/custom_nodes/comfyui-manager` via gitpython).
+  into `ComfyUI/custom_nodes/comfyui-manager` via gitpython). This script is GPU-agnostic.
 
 ## Git workflow
 

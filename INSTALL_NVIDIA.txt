@@ -1,0 +1,83 @@
+====================================================================
+ INSTALLATION PROPRE - ComfyUI portable pour NVIDIA RTX 4090 (Windows)
+====================================================================
+
+Ces fichiers (lanceurs .bat + dossier update\) sont une COUCHE de config.
+Ils ne contiennent PAS ComfyUI ni Python : tu les deposes par-dessus le
+build portable officiel NVIDIA. Voici l'installation propre, etape par etape.
+
+--------------------------------------------------------------------
+1) Mettre a jour le pilote NVIDIA
+--------------------------------------------------------------------
+   https://www.nvidia.com/download/index.aspx
+   Prends le dernier Game Ready OU Studio pour la RTX 4090.
+   Pas besoin d'installer le CUDA Toolkit : le build portable embarque
+   deja son propre PyTorch CUDA.
+
+--------------------------------------------------------------------
+2) Telecharger le build portable NVIDIA officiel
+--------------------------------------------------------------------
+   Page des releases :
+   https://github.com/comfyanonymous/ComfyUI/releases/latest
+
+   Fichier a prendre :
+     ComfyUI_windows_portable_nvidia.7z
+     (Python 3.13 + PyTorch CUDA 13.0 - convient a la RTX 4090)
+
+   Note : le .7z "cu126" n'est utile que pour de vieux GPU (serie 10).
+   Pour une 4090, prends bien la version standard ci-dessus.
+
+--------------------------------------------------------------------
+3) Extraire
+--------------------------------------------------------------------
+   - Clic droit sur le .7z -> Proprietes -> coche "Debloquer" si present.
+   - Extraire avec 7-Zip (https://www.7-zip.org) vers, par exemple :
+        C:\ComfyUI_windows_portable\
+   Tu obtiens l'arborescence :
+        C:\ComfyUI_windows_portable\
+          |- python_embeded\
+          |- ComfyUI\
+          |- update\
+          |- run_nvidia_gpu.bat
+          |- ...
+
+--------------------------------------------------------------------
+4) Deposer cette config par-dessus
+--------------------------------------------------------------------
+   Copie le contenu de CE depot dans C:\ComfyUI_windows_portable\ en
+   ECRASANT les fichiers existants. Cela remplace les lanceurs par ceux
+   optimises 4090 et ajoute :
+     - run_nvidia_gpu.bat
+     - run_nvidia_gpu_fast_fp16_accumulation.bat
+     - run_nvidia_gpu_lowvram.bat
+     - run_nvidia_gpu_ultra_optimized.bat   (menu interactif)
+     - start.bat                            (menu AI Studio)
+     - install-manager-for-portable-version.bat
+     - update\update_comfyui_and_python_dependencies.bat (wheels CUDA)
+
+--------------------------------------------------------------------
+5) (Optionnel) Installer ComfyUI-Manager
+--------------------------------------------------------------------
+   Double-clique : install-manager-for-portable-version.bat
+
+--------------------------------------------------------------------
+6) Ajouter au moins un modele
+--------------------------------------------------------------------
+   Depose un checkpoint dans : ComfyUI\models\checkpoints
+   Ex. SDXL base :
+   https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/sd_xl_base_1.0_0.9vae.safetensors
+
+--------------------------------------------------------------------
+7) Lancer
+--------------------------------------------------------------------
+   Double-clique : run_nvidia_gpu.bat
+   L'interface s'ouvre sur http://127.0.0.1:8188
+
+   Pour verifier que CUDA est bien detecte, lance
+   run_nvidia_gpu_ultra_optimized.bat et choisis [4] Diagnostic.
+
+--------------------------------------------------------------------
+Mises a jour
+--------------------------------------------------------------------
+   Code ComfyUI seul        : update\update_comfyui.bat
+   Code + PyTorch CUDA + deps: update\update_comfyui_and_python_dependencies.bat
