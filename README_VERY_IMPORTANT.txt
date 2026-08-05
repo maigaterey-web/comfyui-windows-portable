@@ -3,6 +3,11 @@ https://www.amd.com/en/resources/support-articles/release-notes/RN-AMDGPU-WINDOW
 
 HOW TO RUN:
 
+If you have a NVIDIA gpu (see GUIDE_NOUVEAU_PC_NVIDIA.md for full setup):
+
+run_nvidia_gpu.bat        (16GB+ VRAM)
+run_nvidia_gpu_lowvram.bat (8GB VRAM or less)
+
 If you have a AMD gpu:
 
 run_amd_gpu.bat
