@@ -1,28 +1,71 @@
-As of the time of writing this you need this driver for best results:
-https://www.amd.com/en/resources/support-articles/release-notes/RN-AMDGPU-WINDOWS-PYTORCH-7-1-1.html
-
-HOW TO RUN:
-
-If you have a AMD gpu:
-
-run_amd_gpu.bat
-
-If you have memory issues you can try disabling the smart memory management by running comfyui with:
-
-run_amd_gpu_lowvram.bat
-
-IF YOU GET A RED ERROR IN THE UI MAKE SURE YOU HAVE A MODEL/CHECKPOINT IN: ComfyUI\models\checkpoints
-
-You can download the stable diffusion XL one from: https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/sd_xl_base_1.0_0.9vae.safetensors
+CONFIG DE CETTE INSTALLATION : NVIDIA RTX 4090 (24 Go) + 64 Go DDR4
+(Ces scripts etaient auparavant calibres pour une AMD RX 7900 XT / ROCm.
+ Voir MIGRATION_RTX4090.md pour la procedure de bascule ROCm -> CUDA.)
 
 
-RECOMMENDED WAY TO UPDATE:
-To update the ComfyUI code: update\update_comfyui.bat
+PREREQUIS
+
+Pilote NVIDIA recent (Game Ready ou Studio). PyTorch CUDA 13.0 ou superieur
+est obligatoire sur les RTX 20xx et au-dela : un build cu126 ne fonctionnera
+PAS sur une 4090. Si ComfyUI ne demarre pas, mets d'abord le pilote a jour.
 
 
-TO SHARE MODELS BETWEEN COMFYUI AND ANOTHER UI:
-In the ComfyUI directory you will find a file: extra_model_paths.yaml.example
-Rename this file to: extra_model_paths.yaml and edit it with your favorite text editor.
+COMMENT LANCER
+
+Usage courant (SD1.5, SDXL, SD3.5, Flux GGUF, Qwen) :
+
+  run_nvidia_gpu.bat
+
+Modeles qui depassent 24 Go (Flux dev fp16, LTX/WAN video, gros upscales) :
+
+  run_nvidia_gpu_heavy_models.bat
+
+Workflows video lourds (LTX, clips longs, upscale video) :
+
+  run_ltx_video.bat
+
+Menu avec tous les modes (turbo fp8, autotune, reseau local, diagnostic) :
+
+  run_nvidia_gpu_ultra_optimized.bat
+
+En dernier recours si la memoire sature quand meme :
+
+  run_nvidia_gpu_lowvram.bat
+
+Pipeline AI Studio (shorts / reels / tiktok) :
+
+  start.bat
 
 
+A SAVOIR SUR LES OPTIONS MEMOIRE
 
+- La VRAM dynamique est ACTIVE PAR DEFAUT. Elle est desactivee par
+  --highvram, --gpu-only, --novram et --cpu.
+- --lowvram n'a AUCUN effet tant que la VRAM dynamique est active :
+  il faut y ajouter --disable-dynamic-vram (c'est ce que fait le script
+  lowvram ci-dessus).
+- --cache-ram N = garder N Go de RAM LIBRE (marge), ce n'est PAS la taille
+  du cache. Une valeur plus BASSE = cache plus agressif.
+- Ne definis pas PYTORCH_CUDA_ALLOC_CONF=expandable_segments : ComfyUI
+  active cudaMallocAsync par defaut sur cu130+ et concatene son backend a
+  cette variable, les deux sont incompatibles.
+
+
+SI TU AS UNE ERREUR ROUGE DANS L'UI
+
+Verifie qu'un modele/checkpoint est bien present dans : ComfyUI\models\checkpoints
+
+Le SDXL de base se telecharge ici :
+https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/sd_xl_base_1.0_0.9vae.safetensors
+
+
+METHODE RECOMMANDEE POUR METTRE A JOUR
+
+Code ComfyUI seul                  : update\update_comfyui.bat
+Code + PyTorch CUDA + dependances  : update\update_comfyui_and_python_dependencies.bat
+
+
+PARTAGER LES MODELES AVEC UNE AUTRE UI
+
+Dans le dossier ComfyUI se trouve le fichier : extra_model_paths.yaml.example
+Renomme-le en extra_model_paths.yaml et edite-le avec ton editeur prefere.

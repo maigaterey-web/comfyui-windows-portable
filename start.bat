@@ -2,16 +2,23 @@
 title AI Studio
 color 0A
 
-set COMFYUI=C:\ComfyUI_windows_portable\ComfyUI
-set PYTHON=C:\ComfyUI_windows_portable\python_embeded\python.exe
-set STUDIO=C:\ComfyUI_windows_portable\ai_studio
+:: Chemins deduits de l'emplacement du script (plus de chemin C:\ en dur)
+set ROOT=%~dp0
+set COMFYUI=%ROOT%ComfyUI
+set PYTHON=%ROOT%python_embeded\python.exe
+set STUDIO=%ROOT%ai_studio
 
-set PYTORCH_HIP_ALLOC_CONF=expandable_segments:True
-set HSA_ENABLE_SDMA=0
-set HIP_VISIBLE_DEVICES=0
+:: GPU dedie uniquement. Voir run_nvidia_gpu.bat pour l'explication du
+:: PYTORCH_CUDA_ALLOC_CONF (a ne PAS definir avec cudaMallocAsync).
+set CUDA_VISIBLE_DEVICES=0
+
+:: Arguments ComfyUI communs a toutes les entrees du menu.
+:: VRAM dynamique laissee active (defaut) : la pipeline enchaine des modeles
+:: de tailles variables, c'est plus sur que --highvram sur 24 Go.
+set COMFY_ARGS=--cuda-device 0 --mmap-torch-files --preview-method auto --cache-ram 12 --reserve-vram 1 --listen 127.0.0.1 --port 8188
 
 echo.
-echo AI STUDIO - RX 7900 XT
+echo AI STUDIO - RTX 4090
 echo Python  : %PYTHON%
 echo ComfyUI : %COMFYUI%
 echo Studio  : %STUDIO%
@@ -63,7 +70,7 @@ goto MENU
 
 :SINGLE
 set /p TOPIC="Sujet de la video : "
-start "ComfyUI" /min "%PYTHON%" "%COMFYUI%\main.py" --fp16-vae --lowvram --listen 127.0.0.1 --port 8188
+start "ComfyUI" /min "%PYTHON%" "%COMFYUI%\main.py" %COMFY_ARGS%
 timeout /t 15 /nobreak > nul
 cd /d "%STUDIO%"
 set PYTHONPATH=%STUDIO%
@@ -72,7 +79,7 @@ pause
 goto MENU
 
 :BATCH
-start "ComfyUI" /min "%PYTHON%" "%COMFYUI%\main.py" --fp16-vae --lowvram --listen 127.0.0.1 --port 8188
+start "ComfyUI" /min "%PYTHON%" "%COMFYUI%\main.py" %COMFY_ARGS%
 timeout /t 15 /nobreak > nul
 cd /d "%STUDIO%"
 set PYTHONPATH=%STUDIO%
@@ -98,7 +105,7 @@ pause
 goto MENU
 
 :COMFYUI_ONLY
-start "ComfyUI" "%PYTHON%" "%COMFYUI%\main.py" --fp16-vae --lowvram --listen 127.0.0.1 --port 8188
+start "ComfyUI" "%PYTHON%" "%COMFYUI%\main.py" %COMFY_ARGS%
 timeout /t 5 /nobreak > nul
 start "" "http://127.0.0.1:8188"
 pause > nul
