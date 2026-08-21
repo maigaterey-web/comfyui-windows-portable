@@ -1,4 +1,8 @@
 @echo off
+:: Se placer dans le dossier du script. Le /d est indispensable :
+:: sans lui, un cd depuis un autre disque (le portable est sur H:)
+:: ne change pas de lecteur et les chemins relatifs echouent.
+cd /d "%~dp0"
 ..\python_embeded\python.exe .\update.py ..\ComfyUI\
 if exist update_new.py (
   move /y update_new.py update.py
