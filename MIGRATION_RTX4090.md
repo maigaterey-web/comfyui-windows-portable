@@ -75,10 +75,15 @@ VRAM <-> RAM coute plus cher qu'avant**. Consequences pratiques :
 - Privilegier `run_nvidia_gpu.bat` (`--highvram`, modeles residents en VRAM)
   chaque fois que le modele tient dans les 24 Go. C'est le mode qui evite
   justement les transferts.
-- Sur les modeles qui debordent, `--fast-disk` (offload vers un SSD NVMe) est
-  relativement plus interessant ici que sur la machine precedente, puisque la
-  RAM non pinnee n'a plus autant d'avance sur un bon NVMe. A tester sur tes
-  workflows LTX.
+- Sur les modeles qui debordent, `--fast-disk` (offload disque plutot que RAM
+  non pinnee) est **active par defaut** dans `run_nvidia_gpu_heavy_models.bat`,
+  `run_ltx_video.bat` et le mode [2] du menu : le portable est sur un NVMe (H:),
+  et face a de la DDR4 la RAM non pinnee n'a plus l'avance qu'elle avait sur la
+  machine precedente. Upstream le documente comme un "peut etre plus rapide" :
+  si tu ne constates pas de gain, retire simplement le flag.
+- A noter : les poids des modeles et l'offload disque partagent le meme NVMe.
+  Un NVMe encaisse tres bien les I/O concurrentes, mais c'est la premiere chose
+  a soupconner si les temps de chargement se degradent en mode lourd.
 - Le 5800X n'ayant pas d'iGPU, `CUDA_VISIBLE_DEVICES=0` ne sert plus a exclure
   quoi que ce soit ; la variable est conservee au cas ou tu ajouterais un
   second GPU.
@@ -149,5 +154,4 @@ Correction au passage : `run_ltx_lowvram.bat` appelait
   workflows.
 - **Sage Attention** : une fois `sageattention` installe dans `python_embeded`,
   ajouter `--use-sage-attention` donne un gain net sur les modeles video.
-- **`--fast-disk`** : a ajouter dans `run_nvidia_gpu_heavy_models.bat` si le
-  portable est sur un SSD NVMe rapide (offload disque plutot que RAM non pinnee).
+- **`--fast-disk`** : deja actif dans les lanceurs concernes (voir section 2).

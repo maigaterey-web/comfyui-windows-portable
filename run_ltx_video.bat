@@ -11,6 +11,6 @@ set CUDA_VISIBLE_DEVICES=0
 
 :: VRAM dynamique (defaut) + cache desactive pour liberer un maximum de RAM.
 :: Pas de --force-fp16 : sur Ada, bf16/fp8 sont meilleurs et geres automatiquement.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --mmap-torch-files --preview-method auto --cache-none --reserve-vram 2 --vram-headroom 2 --disable-smart-memory
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --mmap-torch-files --preview-method auto --cache-none --reserve-vram 2 --fast-disk --vram-headroom 2 --disable-smart-memory
 
 pause

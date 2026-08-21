@@ -78,7 +78,7 @@ goto menu
 echo.
 echo [Lancement] Mode Modeles Lourds (VRAM dynamique)...
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --mmap-torch-files --preview-method auto --cache-ram 16 --reserve-vram 2 --vram-headroom 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --mmap-torch-files --preview-method auto --cache-ram 16 --reserve-vram 2 --fast-disk --vram-headroom 1
 pause
 goto menu
 
