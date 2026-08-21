@@ -6,7 +6,7 @@ color 0B
 cd /d "%~dp0"
 
 :: --- VARIABLES D'ENVIRONNEMENT ---
-:: GPU dedie uniquement (ignore un eventuel iGPU)
+:: Le 5800X n'a pas d'iGPU : une seule carte visible. Garde pour un futur 2e GPU.
 set CUDA_VISIBLE_DEVICES=0
 
 :: IMPORTANT : pas de PYTORCH_CUDA_ALLOC_CONF=expandable_segments ici.
@@ -23,7 +23,7 @@ echo =====================================================================
 echo    COMFYUI - NVIDIA RTX 4090 (24 Go) - LANCEUR ULTRA-OPTIMISE
 echo =====================================================================
 echo.
-echo Materiel : NVIDIA RTX 4090 (24 Go VRAM) + 64 Go DDR4
+echo Materiel : RTX 4090 (24 Go) + Ryzen 7 5800X + 64 Go DDR4 - Win11 Pro
 echo Env.     : PyTorch CUDA 13.0+ (obligatoire sur RTX 20xx et superieur)
 echo.
 echo  [1] Mode Ultra-Rapide (Recommande)

@@ -3,7 +3,7 @@ setlocal EnableExtensions
 title ComfyUI - RTX 4090 (mode rapide)
 cd /d "%~dp0"
 
-:: GPU dedie uniquement (utile si un iGPU est present)
+:: Le 5800X n'a pas d'iGPU : une seule carte visible. Garde pour un futur 2e GPU.
 set CUDA_VISIBLE_DEVICES=0
 
 :: NE PAS definir PYTORCH_CUDA_ALLOC_CONF=expandable_segments ici.

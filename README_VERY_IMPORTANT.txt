@@ -1,11 +1,13 @@
-CONFIG DE CETTE INSTALLATION : NVIDIA RTX 4090 (24 Go) + 64 Go DDR4
+CONFIG DE CETTE INSTALLATION : RTX 4090 (24 Go) + Ryzen 7 5800X + 64 Go DDR4
+Windows 11 Pro. Plateforme AM4 / PCIe 4.0, pas d'iGPU.
 (Ces scripts etaient auparavant calibres pour une AMD RX 7900 XT / ROCm.
  Voir MIGRATION_RTX4090.md pour la procedure de bascule ROCm -> CUDA.)
 
 
 PREREQUIS
 
-Pilote NVIDIA recent (Game Ready ou Studio). PyTorch CUDA 13.0 ou superieur
+Pilote NVIDIA recent (Game Ready ou Studio). Celui installe (32.0.16.1088)
+convient deja. PyTorch CUDA 13.0 ou superieur
 est obligatoire sur les RTX 20xx et au-dela : un build cu126 ne fonctionnera
 PAS sur une 4090. Si ComfyUI ne demarre pas, mets d'abord le pilote a jour.
 

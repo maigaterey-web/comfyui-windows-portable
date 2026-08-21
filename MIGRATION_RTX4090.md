@@ -1,6 +1,7 @@
 # Migration RX 7900 XT (ROCm) -> RTX 4090 (CUDA)
 
-Config cible : **NVIDIA RTX 4090 (24 Go VRAM) + 64 Go DDR4**, Windows.
+Config cible : **NVIDIA RTX 4090 (24 Go VRAM) + AMD Ryzen 7 5800X (8C/16T, AM4)
++ 64 Go DDR4**, Windows 11 Pro (build 26200), pilote NVIDIA 32.0.16.1088.
 
 ## 1. Le point bloquant
 
@@ -53,17 +54,38 @@ Ensuite, verifier avec l'option **[6] Diagnostic Systeme** de
 `run_nvidia_gpu_ultra_optimized.bat` : `CUDA dispo` doit etre `True`,
 `ROCm/HIP` doit etre `None`.
 
-## 2. Reglages Windows / pilote
+## 2. Ce que la plateforme AM4 / DDR4 implique
 
-- **Pilote NVIDIA recent** obligatoire pour CUDA 13. Si ComfyUI refuse de
-  demarrer, c'est le premier truc a mettre a jour.
+Le PC precedent etait un Ryzen 7 7800X3D (AM5, DDR5). Le 5800X est en AM4 avec
+de la DDR4 : la bande passante RAM est nettement plus basse (~50 Go/s en dual
+channel contre ~80-90 Go/s en DDR5). Le GPU n'y perd rien (la 4090 est une carte
+PCIe 4.0 x16, pleinement alimentee par l'AM4), mais **tout aller-retour
+VRAM <-> RAM coute plus cher qu'avant**. Consequences pratiques :
+
+- Privilegier `run_nvidia_gpu.bat` (`--highvram`, modeles residents en VRAM)
+  chaque fois que le modele tient dans les 24 Go. C'est le mode qui evite
+  justement les transferts.
+- Sur les modeles qui debordent, `--fast-disk` (offload vers un SSD NVMe) est
+  relativement plus interessant ici que sur la machine precedente, puisque la
+  RAM non pinnee n'a plus autant d'avance sur un bon NVMe. A tester sur tes
+  workflows LTX.
+- Le 5800X n'ayant pas d'iGPU, `CUDA_VISIBLE_DEVICES=0` ne sert plus a exclure
+  quoi que ce soit ; la variable est conservee au cas ou tu ajouterais un
+  second GPU.
+
+## 3. Reglages Windows / pilote
+
+- **Pilote NVIDIA** : la version installee est `32.0.16.1088` (branche ~610.88),
+  largement suffisante pour les wheels cu130. Rien a faire de ce cote.
+  Si ComfyUI refuse malgre tout de demarrer, c'est quand meme le premier
+  element a reverifier.
 - **Panneau de configuration NVIDIA → Gerer les parametres 3D → CUDA - Sysmem
   Fallback Policy → "Prefer No Sysmem Fallback"** (au moins pour `python.exe`).
   Sinon, des qu'un workflow depasse les 24 Go, le pilote deverse silencieusement
   en RAM systeme et la generation devient 5 a 10x plus lente au lieu de laisser
   ComfyUI gerer lui-meme l'offload.
 
-## 3. Ce qui a change dans les scripts
+## 4. Ce qui a change dans les scripts
 
 | Avant (ROCm)                           | Maintenant (CUDA)                     |
 |----------------------------------------|---------------------------------------|
@@ -93,7 +115,7 @@ Correction au passage : `run_ltx_lowvram.bat` appelait
 `..\python_embeded\python.exe` avec `ComfyUI\main.py` en chemin relatif et sans
 `cd` — il ne pouvait pas fonctionner depuis la racine du portable.
 
-## 4. Pistes de gain supplementaires
+## 5. Pistes de gain supplementaires
 
 - **Mode Turbo** (`--fast fp16_accumulation fp8_matrix_mult`, entree [3] du
   menu) : les tensor cores fp8 d'Ada accelerent nettement les modeles fp8.
