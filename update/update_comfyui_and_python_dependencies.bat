@@ -1,4 +1,8 @@
 @echo off
+:: Se placer dans le dossier du script. Le /d est indispensable :
+:: sans lui, un cd depuis un autre disque (le portable est sur H:)
+:: ne change pas de lecteur et les chemins relatifs echouent.
+cd /d "%~dp0"
 call update_comfyui.bat nopause
 echo -
 echo This will try to update pytorch and all python dependencies.

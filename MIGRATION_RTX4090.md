@@ -20,7 +20,8 @@ l'environnement Python**. Deux voies :
    (Python 3.13 + PyTorch CUDA 13.0, prevu pour les RTX 20xx et superieures).
    Ne prends **pas** la variante `_cu126` : elle est reservee aux GTX 10xx et
    plus anciennes.
-2. L'extraire dans un nouveau dossier, par exemple `C:\ComfyUI_windows_portable\`.
+2. L'extraire dans un nouveau dossier sur le disque H, par exemple
+   `H:\ComfyUI_windows_portable\`.
 3. Recuperer depuis l'ancienne installation :
    - `ComfyUI\models\` (checkpoints, LoRA, VAE, upscalers…)
    - `ComfyUI\user\` (workflows sauvegardes et parametres de l'UI)
@@ -47,7 +48,7 @@ Plus rapide, mais plus fragile (le `python_embeded` actuel est en Python 3.12
 et garde des traces du SDK ROCm).
 
 ```bat
-cd C:\ComfyUI_windows_portable\update
+cd /d H:\ComfyUI_windows_portable\update
 
 :: verifier ce qui est installe cote AMD
 ..\python_embeded\python.exe -s -m pip list | findstr /i "rocm torch"
@@ -81,6 +82,15 @@ VRAM <-> RAM coute plus cher qu'avant**. Consequences pratiques :
 - Le 5800X n'ayant pas d'iGPU, `CUDA_VISIBLE_DEVICES=0` ne sert plus a exclure
   quoi que ce soit ; la variable est conservee au cas ou tu ajouterais un
   second GPU.
+
+### Note sur le disque H:
+
+Le portable n'est pas sur `C:`. Tous les lanceurs de ce depot commencent par
+`cd /d "%~dp0"` : le `/d` est ce qui autorise le changement de lecteur, sans lui
+un `cd` depuis une invite ouverte sur `C:` ne bouge pas et tous les chemins
+relatifs (`.\python_embeded\...`) partent sur le mauvais disque. Meme piege
+quand tu tapes toi-meme la commande : `cd H:\...` depuis `C:` ne fait
+visiblement rien, il faut `cd /d H:\...` (ou taper `H:` puis `cd`).
 
 ## 3. Reglages Windows / pilote
 
