@@ -34,6 +34,15 @@ l'environnement Python**. Deux voies :
 
 ### Option B — Convertir l'installation existante sur place
 
+**Le plus simple : double-clique `migrate_to_cuda.bat` a la racine du portable.**
+Il affiche l'etat courant, demande confirmation (il faut taper `OUI`), sauvegarde
+la liste des paquets dans `packages_avant_migration.txt`, desinstalle tout ce qui
+contient `rocm` ainsi que torch/torchvision/torchaudio, reinstalle PyTorch cu130
+avec les dependances de ComfyUI, puis verifie que la 4090 repond. Il s'arrete
+avec un message clair a la premiere etape qui echoue.
+
+Le detail des commandes, si tu preferes les passer a la main :
+
 Plus rapide, mais plus fragile (le `python_embeded` actuel est en Python 3.12
 et garde des traces du SDK ROCm).
 

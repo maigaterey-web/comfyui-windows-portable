@@ -12,6 +12,17 @@ est obligatoire sur les RTX 20xx et au-dela : un build cu126 ne fonctionnera
 PAS sur une 4090. Si ComfyUI ne demarre pas, mets d'abord le pilote a jour.
 
 
+AVANT TOUT : SI TU VIENS DE L'INSTALLATION AMD
+
+L'environnement Python livre avec l'ancienne installation contient PyTorch ROCm,
+inutilisable sur une carte NVIDIA. Tant qu'il n'est pas remplace, aucun des
+lanceurs ci-dessous ne demarrera. Lance d'abord :
+
+  migrate_to_cuda.bat
+
+(voir MIGRATION_RTX4090.md pour le detail et la solution de repli)
+
+
 COMMENT LANCER
 
 Usage courant (SD1.5, SDXL, SD3.5, Flux GGUF, Qwen) :

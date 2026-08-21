@@ -20,3 +20,6 @@ __pycache__/
 *.pyc
 *.pyd
 *.pyo
+
+# Sauvegarde generee par migrate_to_cuda.bat
+packages_avant_migration.txt
