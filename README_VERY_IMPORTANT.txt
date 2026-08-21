@@ -23,6 +23,16 @@ lanceurs ci-dessous ne demarrera. Lance d'abord :
 (voir MIGRATION_RTX4090.md pour le detail et la solution de repli)
 
 
+EN CAS DE PROBLEME : COLLECTER UN RAPPORT
+
+  diagnostic_pc.bat
+
+Script en lecture seule : il ne modifie rien. Il inventorie l'arborescence,
+l'espace disque, Python, PyTorch (CUDA/HIP), les paquets installes, la version
+de ComfyUI, les checkpoints, les custom nodes et nvidia-smi, puis ecrit le tout
+dans diagnostic_pc.txt, pret a etre colle dans une conversation.
+
+
 COMMENT LANCER
 
 Usage courant (SD1.5, SDXL, SD3.5, Flux GGUF, Qwen) :
