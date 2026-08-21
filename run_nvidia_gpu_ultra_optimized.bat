@@ -23,7 +23,7 @@ echo =====================================================================
 echo    COMFYUI - NVIDIA RTX 4090 (24 Go) - LANCEUR ULTRA-OPTIMISE
 echo =====================================================================
 echo.
-echo Materiel : RTX 4090 (24 Go) + Ryzen 7 5800X + 64 Go DDR4 - Win11 Pro
+echo Materiel : RTX 4090 (23 Go utiles) + Ryzen 7 5800X + 64 Go DDR4 - Win11 Pro
 echo Env.     : PyTorch CUDA 13.0+ (obligatoire sur RTX 20xx et superieur)
 echo.
 echo  [1] Mode Ultra-Rapide (Recommande)
@@ -70,7 +70,7 @@ goto menu
 echo.
 echo [Lancement] Mode Ultra-Rapide (modeles residents en VRAM)...
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 2
 pause
 goto menu
 
@@ -86,7 +86,7 @@ goto menu
 echo.
 echo [Lancement] Mode Turbo (optimisations experimentales)...
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --fast fp16_accumulation fp8_matrix_mult --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --fast fp16_accumulation fp8_matrix_mult --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 2
 pause
 goto menu
 
@@ -95,7 +95,7 @@ echo.
 echo [ATTENTION] Le premier rendu de chaque type sera tres long : PyTorch
 echo calibre les kernels pour ta RTX 4090. Ne ferme pas la console !
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --fast autotune --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --highvram --fast autotune --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 2
 pause
 goto menu
 
@@ -103,7 +103,7 @@ goto menu
 echo.
 echo [Lancement] Mode Reseau Local - accessible sur http://[ip-de-ce-pc]:8188
 echo.
-.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --listen 0.0.0.0 --highvram --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 1
+.\python_embeded\python.exe -s ComfyUI\main.py --windows-standalone-build --cuda-device 0 --listen 0.0.0.0 --highvram --mmap-torch-files --preview-method auto --cache-ram 8 --reserve-vram 2
 pause
 goto menu
 

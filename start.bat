@@ -15,7 +15,7 @@ set CUDA_VISIBLE_DEVICES=0
 :: Arguments ComfyUI communs a toutes les entrees du menu.
 :: VRAM dynamique laissee active (defaut) : la pipeline enchaine des modeles
 :: de tailles variables, c'est plus sur que --highvram sur 24 Go.
-set COMFY_ARGS=--cuda-device 0 --mmap-torch-files --preview-method auto --cache-ram 12 --reserve-vram 1 --listen 127.0.0.1 --port 8188
+set COMFY_ARGS=--cuda-device 0 --mmap-torch-files --preview-method auto --cache-ram 12 --reserve-vram 2 --listen 127.0.0.1 --port 8188
 
 echo.
 echo AI STUDIO - RTX 4090

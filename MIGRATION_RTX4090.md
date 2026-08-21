@@ -75,10 +75,17 @@ VRAM <-> RAM coute plus cher qu'avant**. Consequences pratiques :
 
 ## 3. Reglages Windows / pilote
 
-- **Pilote NVIDIA** : la version installee est `32.0.16.1088` (branche ~610.88),
-  largement suffisante pour les wheels cu130. Rien a faire de ce cote.
-  Si ComfyUI refuse malgre tout de demarrer, c'est quand meme le premier
-  element a reverifier.
+- **Pilote NVIDIA** : `nvidia-smi` confirme la branche **610.88**, exposant
+  **CUDA 13.3**. Les wheels cu130 passent sans probleme (compatibilite des
+  versions mineures de CUDA), et le nightly cu132 serait meme utilisable.
+  Rien a mettre a jour de ce cote.
+- **VRAM reellement disponible : 23028 Mio**, pas 24576 : le modele WDDM en
+  reserve une partie, et l'ecran est branche sur la 4090 (`Disp.A: On`).
+- **Le bureau consomme deja ~1320 Mio au repos** (Firefox, Edge, WebView2,
+  applications Electron, overlay NVIDIA, widgets). C'est pour cela que les
+  lanceurs reservent `--reserve-vram 2` et non 1. Budget effectif pour les
+  modeles : **~21 Go**. Ferme les navigateurs avant une grosse generation, ou
+  monte la reserve a 3.
 - **Panneau de configuration NVIDIA → Gerer les parametres 3D → CUDA - Sysmem
   Fallback Policy → "Prefer No Sysmem Fallback"** (au moins pour `python.exe`).
   Sinon, des qu'un workflow depasse les 24 Go, le pilote deverse silencieusement
